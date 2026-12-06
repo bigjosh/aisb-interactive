@@ -212,6 +212,14 @@ details > summary {
 	color: var(--muted);
 }
 
+/* Identifiers in a heading keep their own case. */
+.exercise h4 .mono {
+	letter-spacing: 0;
+	text-transform: none;
+	font-size: 0.85rem;
+	color: var(--fg);
+}
+
 .exercise pre {
 	margin: 0;
 	max-height: 26rem;
