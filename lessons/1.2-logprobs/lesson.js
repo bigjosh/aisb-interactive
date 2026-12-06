@@ -189,6 +189,7 @@ async function onRun(event) {
 
 	$("run").disabled = true;
 	showNotice($("run-notice"), "");
+	const previousStatus = $("run-status").textContent;
 	$("run-status").textContent = "Running…";
 	try {
 		const result = await fetchLogprobs(input);
@@ -202,7 +203,7 @@ async function onRun(event) {
 		const refused = err instanceof ApiError && (err.status === 400 || err.status === 413 || err.status === 429);
 		if (refused) {
 			showNotice($("run-notice"), failureText(err));
-			$("run-status").textContent = "";
+			$("run-status").textContent = previousStatus; // the result on screen is unchanged
 		} else {
 			try {
 				const recorded = await showRecordedRun();
@@ -269,6 +270,7 @@ function renderTest(result) {
 async function onRunTest() {
 	$("run-test").disabled = true;
 	showNotice($("test-notice"), "");
+	const previousStatus = $("test-status").textContent;
 	$("test-status").textContent = "Running…";
 	try {
 		renderTest(await fetchLogprobs(TEST_CALL));
@@ -276,7 +278,7 @@ async function onRunTest() {
 		const refused = err instanceof ApiError && err.status === 429;
 		if (refused) {
 			showNotice($("test-notice"), failureText(err));
-			$("test-status").textContent = "";
+			$("test-status").textContent = previousStatus; // the result on screen is unchanged
 		} else {
 			try {
 				renderTest(await loadRecorded(RECORDED_TEST));

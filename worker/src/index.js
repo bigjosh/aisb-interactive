@@ -224,8 +224,8 @@ function upstreamError(status, data, request) {
 			503,
 			{
 				error: {
-					code: "daily_cap_reached",
-					message: "The daily budget for live requests is spent. It resets at midnight UTC.",
+					code: "budget_spent",
+					message: "The budget for live requests is spent.",
 				},
 				request,
 			},

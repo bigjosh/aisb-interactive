@@ -44,8 +44,10 @@ Abuse limits, weakest to strongest:
 
 1. Origin allowlist (`ALLOWED_ORIGINS` in `worker/wrangler.jsonc`, plus localhost).
 2. Per-IP rate limit: 10 requests a minute (Workers rate limiting binding).
-3. The OpenRouter key's own credit limit: $1 a day, resetting daily. This is
-   the real ceiling; the others are speed bumps.
+3. The OpenRouter key's own credit limit, set on the key in the OpenRouter
+   dashboard. This is the real ceiling; the others are speed bumps. The design
+   calls for $1 a day with daily reset. **As deployed on 2026-12-06 the key has
+   a $100 limit and no reset**; see "Status" in [PLAN.md](PLAN.md).
 
 ## Run it locally
 

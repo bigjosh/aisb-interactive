@@ -106,3 +106,27 @@ logged or echoed.
    origins blocked, rate limit returns 429.
 
 Finish with the live URLs, the `CHANGES.md` summary, and anything unresolved.
+
+## Status (2026-12-06)
+
+Done and verified:
+
+- Site: https://bigjosh.github.io/aisb-interactive/ (GitHub Pages, `main` root).
+- Worker: `https://aisb-interactive.cf8834.workers.dev`, one endpoint `POST /logprobs`.
+- `openai/gpt-4o-mini` returns logprobs through OpenRouter with
+  `provider.require_parameters: true` (real calls, locally and deployed).
+- Limits, checked with `worker/smoke-test.mjs` against the deployed Worker and
+  in a browser on the public page: oversize prompt rejected (400), `max_tokens`
+  clamped to 50 and `top_logprobs` to 20, other origins blocked (403), rate
+  limit returns 429.
+
+Different from the plan:
+
+- **The OpenRouter key is not capped at $1/day.** The key in the Worker secret
+  has a $100 credit limit and no reset. To match the plan, create a key with a
+  $1 limit and daily reset, then `npx wrangler secret put OPENROUTER_API_KEY`
+  in `worker/`, and delete the old key.
+- The rate limiter is approximate, as Cloudflare documents: in testing about 13
+  requests passed before the 10-a-minute limit answered 429.
+- Each lesson is two pages, mirroring the source's `README.md` and
+  `section2_instructions.md`, rather than one.
