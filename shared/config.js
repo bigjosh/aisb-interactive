@@ -1,7 +1,7 @@
 // Site-wide configuration.
 
 // Base URL of the Cloudflare Worker (see /worker). No trailing slash.
-export const WORKER_URL = "https://aisb-interactive.WORKERS-SUBDOMAIN.workers.dev";
+export const WORKER_URL = "https://aisb-interactive.cf8834.workers.dev";
 
 // When the page is served from localhost, talk to `wrangler dev` instead.
 export const LOCAL_WORKER_URL = "http://127.0.0.1:8787";

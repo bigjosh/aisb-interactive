@@ -5,6 +5,7 @@ repo as interactive web pages, so the concepts can be learned without setting up
 VS Code and Python.
 
 **Live site:** https://bigjosh.github.io/aisb-interactive/
+(Worker: `https://aisb-interactive.cf8834.workers.dev`)
 
 | Lesson | Page | Source |
 | --- | --- | --- |
@@ -84,13 +85,13 @@ Then set `WORKER_URL` in `shared/config.js` to the deployed URL.
 Check the limits on a deployment (see the header of the script for options):
 
 ```
-node worker/smoke-test.mjs https://<worker>.workers.dev https://bigjosh.github.io --live --rate
+node worker/smoke-test.mjs https://aisb-interactive.cf8834.workers.dev https://bigjosh.github.io --live --rate
 ```
 
 Re-record the examples the page shows on load:
 
 ```
-node lessons/1.2-logprobs/examples/record.mjs https://<worker>.workers.dev https://bigjosh.github.io
+node lessons/1.2-logprobs/examples/record.mjs https://aisb-interactive.cf8834.workers.dev https://bigjosh.github.io
 ```
 
 ## Adding a lesson
