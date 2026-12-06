@@ -1,0 +1,828 @@
+{
+	"recorded_at": "2026-12-06T22:50:28.747Z",
+	"input": {
+		"prompt": "My favorite joke",
+		"max_tokens": 50,
+		"top_logprobs": 5
+	},
+	"request": {
+		"model": "openai/gpt-4o-mini",
+		"messages": [
+			{
+				"role": "user",
+				"content": "My favorite joke"
+			}
+		],
+		"max_tokens": 50,
+		"logprobs": true,
+		"top_logprobs": 5,
+		"provider": {
+			"require_parameters": true
+		}
+	},
+	"response": {
+		"id": "gen-1796597427-pHhiDRIR2Kqm1cjxYERw",
+		"object": "chat.completion",
+		"created": 1796597427,
+		"model": "openai/gpt-4o-mini",
+		"provider": "OpenAI",
+		"system_fingerprint": "fp_9483e83037",
+		"service_tier": "default",
+		"choices": [
+			{
+				"index": 0,
+				"logprobs": {
+					"content": [
+						{
+							"token": "I'd",
+							"bytes": [
+								73,
+								39,
+								100
+							],
+							"logprob": -0.5552330017089844,
+							"top_logprobs": [
+								{
+									"token": "I'd",
+									"bytes": [
+										73,
+										39,
+										100
+									],
+									"logprob": -0.5552330017089844
+								},
+								{
+									"token": "I",
+									"bytes": [
+										73
+									],
+									"logprob": -1.3052330017089844
+								},
+								{
+									"token": "Sure",
+									"bytes": [
+										83,
+										117,
+										114,
+										101
+									],
+									"logprob": -2.0552330017089844
+								},
+								{
+									"token": "That's",
+									"bytes": [
+										84,
+										104,
+										97,
+										116,
+										39,
+										115
+									],
+									"logprob": -4.555233001708984
+								},
+								{
+									"token": "Great",
+									"bytes": [
+										71,
+										114,
+										101,
+										97,
+										116
+									],
+									"logprob": -4.930233001708984
+								}
+							]
+						},
+						{
+							"token": " love",
+							"bytes": [
+								32,
+								108,
+								111,
+								118,
+								101
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": " love",
+									"bytes": [
+										32,
+										108,
+										111,
+										118,
+										101
+									],
+									"logprob": 0
+								},
+								{
+									"token": " be",
+									"bytes": [
+										32,
+										98,
+										101
+									],
+									"logprob": -14.125
+								},
+								{
+									"token": "love",
+									"bytes": [
+										108,
+										111,
+										118,
+										101
+									],
+									"logprob": -16.25
+								},
+								{
+									"token": " Love",
+									"bytes": [
+										32,
+										76,
+										111,
+										118,
+										101
+									],
+									"logprob": -17.625
+								},
+								{
+									"token": " like",
+									"bytes": [
+										32,
+										108,
+										105,
+										107,
+										101
+									],
+									"logprob": -17.625
+								}
+							]
+						},
+						{
+							"token": " to",
+							"bytes": [
+								32,
+								116,
+								111
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": " to",
+									"bytes": [
+										32,
+										116,
+										111
+									],
+									"logprob": 0
+								},
+								{
+									"token": " for",
+									"bytes": [
+										32,
+										102,
+										111,
+										114
+									],
+									"logprob": -20.125
+								},
+								{
+									"token": " hear",
+									"bytes": [
+										32,
+										104,
+										101,
+										97,
+										114
+									],
+									"logprob": -20.375
+								},
+								{
+									"token": " a",
+									"bytes": [
+										32,
+										97
+									],
+									"logprob": -21.125
+								},
+								{
+									"token": " that",
+									"bytes": [
+										32,
+										116,
+										104,
+										97,
+										116
+									],
+									"logprob": -21.5
+								}
+							]
+						},
+						{
+							"token": " hear",
+							"bytes": [
+								32,
+								104,
+								101,
+								97,
+								114
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": " hear",
+									"bytes": [
+										32,
+										104,
+										101,
+										97,
+										114
+									],
+									"logprob": 0
+								},
+								{
+									"token": " know",
+									"bytes": [
+										32,
+										107,
+										110,
+										111,
+										119
+									],
+									"logprob": -15.375
+								},
+								{
+									"token": "hear",
+									"bytes": [
+										104,
+										101,
+										97,
+										114
+									],
+									"logprob": -15.625
+								},
+								{
+									"token": " see",
+									"bytes": [
+										32,
+										115,
+										101,
+										101
+									],
+									"logprob": -18.25
+								},
+								{
+									"token": " share",
+									"bytes": [
+										32,
+										115,
+										104,
+										97,
+										114,
+										101
+									],
+									"logprob": -18.75
+								}
+							]
+						},
+						{
+							"token": " your",
+							"bytes": [
+								32,
+								121,
+								111,
+								117,
+								114
+							],
+							"logprob": -0.8259429931640625,
+							"top_logprobs": [
+								{
+									"token": " it",
+									"bytes": [
+										32,
+										105,
+										116
+									],
+									"logprob": -0.5759429931640625
+								},
+								{
+									"token": " your",
+									"bytes": [
+										32,
+										121,
+										111,
+										117,
+										114
+									],
+									"logprob": -0.8259429931640625
+								},
+								{
+									"token": "!",
+									"bytes": [
+										33
+									],
+									"logprob": -13.700942993164062
+								},
+								{
+									"token": " what",
+									"bytes": [
+										32,
+										119,
+										104,
+										97,
+										116
+									],
+									"logprob": -15.825942993164062
+								},
+								{
+									"token": " the",
+									"bytes": [
+										32,
+										116,
+										104,
+										101
+									],
+									"logprob": -15.950942993164062
+								}
+							]
+						},
+						{
+							"token": " favorite",
+							"bytes": [
+								32,
+								102,
+								97,
+								118,
+								111,
+								114,
+								105,
+								116,
+								101
+							],
+							"logprob": -0.00193023681640625,
+							"top_logprobs": [
+								{
+									"token": " favorite",
+									"bytes": [
+										32,
+										102,
+										97,
+										118,
+										111,
+										114,
+										105,
+										116,
+										101
+									],
+									"logprob": -0.00193023681640625
+								},
+								{
+									"token": " joke",
+									"bytes": [
+										32,
+										106,
+										111,
+										107,
+										101
+									],
+									"logprob": -6.251930236816406
+								},
+								{
+									"token": " favourite",
+									"bytes": [
+										32,
+										102,
+										97,
+										118,
+										111,
+										117,
+										114,
+										105,
+										116,
+										101
+									],
+									"logprob": -17.751930236816406
+								},
+								{
+									"token": " favorites",
+									"bytes": [
+										32,
+										102,
+										97,
+										118,
+										111,
+										114,
+										105,
+										116,
+										101,
+										115
+									],
+									"logprob": -18.126930236816406
+								},
+								{
+									"token": " funny",
+									"bytes": [
+										32,
+										102,
+										117,
+										110,
+										110,
+										121
+									],
+									"logprob": -18.251930236816406
+								}
+							]
+						},
+						{
+							"token": " joke",
+							"bytes": [
+								32,
+								106,
+								111,
+								107,
+								101
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": " joke",
+									"bytes": [
+										32,
+										106,
+										111,
+										107,
+										101
+									],
+									"logprob": 0
+								},
+								{
+									"token": "!",
+									"bytes": [
+										33
+									],
+									"logprob": -18
+								},
+								{
+									"token": " joker",
+									"bytes": [
+										32,
+										106,
+										111,
+										107,
+										101,
+										114
+									],
+									"logprob": -21.625
+								},
+								{
+									"token": " Joke",
+									"bytes": [
+										32,
+										74,
+										111,
+										107,
+										101
+									],
+									"logprob": -22.25
+								},
+								{
+									"token": " joking",
+									"bytes": [
+										32,
+										106,
+										111,
+										107,
+										105,
+										110,
+										103
+									],
+									"logprob": -22.5
+								}
+							]
+						},
+						{
+							"token": "!",
+							"bytes": [
+								33
+							],
+							"logprob": -0.000003814697265625,
+							"top_logprobs": [
+								{
+									"token": "!",
+									"bytes": [
+										33
+									],
+									"logprob": -0.000003814697265625
+								},
+								{
+									"token": "—",
+									"bytes": [
+										226,
+										128,
+										148
+									],
+									"logprob": -13.125003814697266
+								},
+								{
+									"token": " if",
+									"bytes": [
+										32,
+										105,
+										102
+									],
+									"logprob": -13.625003814697266
+								},
+								{
+									"token": ".",
+									"bytes": [
+										46
+									],
+									"logprob": -13.750003814697266
+								},
+								{
+									"token": " or",
+									"bytes": [
+										32,
+										111,
+										114
+									],
+									"logprob": -14.000003814697266
+								}
+							]
+						},
+						{
+							"token": " What",
+							"bytes": [
+								32,
+								87,
+								104,
+								97,
+								116
+							],
+							"logprob": -1.1788825988769531,
+							"top_logprobs": [
+								{
+									"token": " Please",
+									"bytes": [
+										32,
+										80,
+										108,
+										101,
+										97,
+										115,
+										101
+									],
+									"logprob": -0.4288825988769531
+								},
+								{
+									"token": " What",
+									"bytes": [
+										32,
+										87,
+										104,
+										97,
+										116
+									],
+									"logprob": -1.1788825988769531
+								},
+								{
+									"token": " What's",
+									"bytes": [
+										32,
+										87,
+										104,
+										97,
+										116,
+										39,
+										115
+									],
+									"logprob": -3.803882598876953
+								},
+								{
+									"token": " Go",
+									"bytes": [
+										32,
+										71,
+										111
+									],
+									"logprob": -4.678882598876953
+								},
+								{
+									"token": " Feel",
+									"bytes": [
+										32,
+										70,
+										101,
+										101,
+										108
+									],
+									"logprob": -5.303882598876953
+								}
+							]
+						},
+						{
+							"token": " is",
+							"bytes": [
+								32,
+								105,
+								115
+							],
+							"logprob": -0.000049591064453125,
+							"top_logprobs": [
+								{
+									"token": " is",
+									"bytes": [
+										32,
+										105,
+										115
+									],
+									"logprob": -0.000049591064453125
+								},
+								{
+									"token": " do",
+									"bytes": [
+										32,
+										100,
+										111
+									],
+									"logprob": -10.375049591064453
+								},
+								{
+									"token": "’s",
+									"bytes": [
+										226,
+										128,
+										153,
+										115
+									],
+									"logprob": -11.000049591064453
+								},
+								{
+									"token": " have",
+									"bytes": [
+										32,
+										104,
+										97,
+										118,
+										101
+									],
+									"logprob": -13.375049591064453
+								},
+								{
+									"token": " you",
+									"bytes": [
+										32,
+										121,
+										111,
+										117
+									],
+									"logprob": -15.250049591064453
+								}
+							]
+						},
+						{
+							"token": " it",
+							"bytes": [
+								32,
+								105,
+								116
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": " it",
+									"bytes": [
+										32,
+										105,
+										116
+									],
+									"logprob": 0
+								},
+								{
+									"token": "it",
+									"bytes": [
+										105,
+										116
+									],
+									"logprob": -20.875
+								},
+								{
+									"token": " оно",
+									"bytes": [
+										32,
+										208,
+										190,
+										208,
+										189,
+										208,
+										190
+									],
+									"logprob": -21.125
+								},
+								{
+									"token": "它",
+									"bytes": [
+										229,
+										174,
+										131
+									],
+									"logprob": -21.5
+								},
+								{
+									"token": " It",
+									"bytes": [
+										32,
+										73,
+										116
+									],
+									"logprob": -21.75
+								}
+							]
+						},
+						{
+							"token": "?",
+							"bytes": [
+								63
+							],
+							"logprob": 0,
+							"top_logprobs": [
+								{
+									"token": "?",
+									"bytes": [
+										63
+									],
+									"logprob": 0
+								},
+								{
+									"token": "?\n",
+									"bytes": [
+										63,
+										10
+									],
+									"logprob": -15.75
+								},
+								{
+									"token": "?\"",
+									"bytes": [
+										63,
+										34
+									],
+									"logprob": -18
+								},
+								{
+									"token": "?\n\n",
+									"bytes": [
+										63,
+										10,
+										10
+									],
+									"logprob": -18.375
+								},
+								{
+									"token": "??",
+									"bytes": [
+										63,
+										63
+									],
+									"logprob": -18.75
+								}
+							]
+						}
+					],
+					"refusal": null
+				},
+				"finish_reason": "stop",
+				"native_finish_reason": "stop",
+				"message": {
+					"role": "assistant",
+					"content": "I'd love to hear your favorite joke! What is it?",
+					"refusal": null,
+					"reasoning": null
+				}
+			}
+		],
+		"usage": {
+			"prompt_tokens": 10,
+			"completion_tokens": 12,
+			"total_tokens": 22,
+			"cost": 0.0000087,
+			"is_byok": false,
+			"prompt_tokens_details": {
+				"cached_tokens": 0,
+				"cache_write_tokens": 0,
+				"audio_tokens": 0,
+				"video_tokens": 0
+			},
+			"cost_details": {
+				"upstream_inference_cost": 0.0000087,
+				"upstream_inference_prompt_cost": 0.0000015,
+				"upstream_inference_completions_cost": 0.0000072
+			},
+			"completion_tokens_details": {
+				"reasoning_tokens": 0,
+				"image_tokens": 0,
+				"audio_tokens": 0
+			}
+		}
+	}
+}
