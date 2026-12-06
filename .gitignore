@@ -1,0 +1,8 @@
+# Secrets: never commit
+.dev.vars*
+.env*
+!.dev.vars.example
+
+# Tooling
+node_modules/
+.wrangler/

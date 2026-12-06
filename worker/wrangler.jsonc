@@ -1,0 +1,35 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "aisb-interactive",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-06",
+
+	// Non-secret configuration. The OpenRouter key is NOT here: it is the
+	// secret OPENROUTER_API_KEY (`npx wrangler secret put OPENROUTER_API_KEY`),
+	// or worker/.dev.vars for local dev.
+	"vars": {
+		// Model is a config value: not every model returns logprobs.
+		"MODEL": "openai/gpt-4o-mini",
+		// Exact origins allowed to call the Worker, comma separated.
+		// http://localhost:<port> and http://127.0.0.1:<port> are also allowed
+		// when ALLOW_LOCALHOST is "true".
+		"ALLOWED_ORIGINS": "https://bigjosh.github.io",
+		"ALLOW_LOCALHOST": "true",
+		// Prompt length cap, in characters.
+		"MAX_PROMPT_CHARS": "500"
+	},
+
+	// Per-IP speed bump. Counts are per Cloudflare location and approximate.
+	// period must be 10 or 60 (seconds).
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			// Any integer, as a string, unique within the Cloudflare account.
+			"namespace_id": "1201",
+			"simple": {
+				"limit": 10,
+				"period": 60
+			}
+		}
+	]
+}
