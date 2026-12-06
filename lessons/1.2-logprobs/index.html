@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>1.2 — Log probabilities | AISB Interactive</title>
+		<link rel="stylesheet" href="../../shared/style.css" />
+	</head>
+	<body>
+		<header class="site-header"><a href="../../">AISB Interactive</a></header>
+
+		<!-- Source: 1.2-logprobs/README.md -->
+		<main>
+			<h1>1.2 — Log probabilities</h1>
+
+			<h2 id="what-to-expect">What to expect</h2>
+
+			<p>
+				Participants use an LLM API's logprob response to connect next-token inference with practical information
+				leakage, extraction, and adversarial optimization.
+			</p>
+
+			<p><strong>Suggested time:</strong> 45 minutes</p>
+
+			<p><strong>Exercises:</strong> <a href="section2_instructions.html">Open the participant instructions</a></p>
+
+			<table>
+				<thead>
+					<tr>
+						<th>Area</th>
+						<th>Prerequisites coming in</th>
+						<th>Main learnings going out</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Engineering</td>
+						<td>-</td>
+						<td>Request and parse token-level logprobs and handle top-k response structures</td>
+					</tr>
+					<tr>
+						<td>ML</td>
+						<td>Logarithms, softmax, and next-token probability distributions</td>
+						<td>
+							Convert logprobs to relative probabilities and interpret ranks and uncertainty without treating them as
+							calibrated confidence
+						</td>
+					</tr>
+					<tr>
+						<td>Security</td>
+						<td>Black-box API access models</td>
+						<td>
+							Explain how exposed distributions increase attacker information and support extraction or prompt
+							optimization
+						</td>
+					</tr>
+					<tr>
+						<td>Theory</td>
+						<td>Model access levels: outputs, weights, gradients, and activations</td>
+						<td>Relate API observability to attacker capability and defense trade-offs</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<h3 id="background">Background</h3>
+
+			<ul>
+				<li>
+					Revisit the inference and sampling portions of Karpathy's
+					<a href="https://www.youtube.com/watch?v=7xTGNNLPyMI"><em>Deep Dive into LLMs like ChatGPT</em></a
+					>.
+				</li>
+			</ul>
+		</main>
+
+		<footer class="site-footer">
+			<p>
+				Adapted from
+				<a href="https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.2-logprobs">1.2 — Log probabilities</a>
+				in the <a href="https://github.com/AI-Security-Bootcamp/aisb">AI Security Bootcamp</a> repo. Licensed
+				<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, the same as the original.
+				<a href="https://github.com/bigjosh/aisb-interactive/blob/main/CHANGES.md">Changes from the original</a>.
+			</p>
+		</footer>
+	</body>
+</html>

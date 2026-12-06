@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Day 1 — Section 2: Log Probabilities | AISB Interactive</title>
+		<link rel="stylesheet" href="../../shared/style.css" />
+		<script type="module" src="lesson.js"></script>
+	</head>
+	<body>
+		<header class="site-header">
+			<a href="../../">AISB Interactive</a> / <a href="./">1.2 — Log probabilities</a>
+		</header>
+
+		<!-- Source: 1.2-logprobs/section2_instructions.md. Text is verbatim;
+		     every departure is listed in /CHANGES.md. -->
+		<main>
+			<h1>Day 1 — Section 2: Log Probabilities</h1>
+
+			<p>
+				This section connects the distribution an LLM computes at each generation step to the information exposed by
+				an inference API. You will request token-level log probabilities, inspect the response structure, and reason
+				about how that extra observability changes an attacker's options.
+			</p>
+
+			<h2 id="table-of-contents">Table of Contents</h2>
+
+			<ul>
+				<li><a href="#content--learning-objectives">Content &amp; Learning Objectives</a></li>
+				<li>
+					<a href="#logprobs-what-the-model-actually-computes">Logprobs: What the Model Actually Computes</a>
+					<ul>
+						<li><a href="#exercise-121-logprobs">Exercise 1.2.1: Logprobs</a></li>
+					</ul>
+				</li>
+			</ul>
+
+			<h2 id="content--learning-objectives">Content &amp; Learning Objectives</h2>
+
+			<blockquote>
+				<p><strong>Learning Objectives</strong></p>
+				<ul>
+					<li>Request and parse token-level log probabilities from a chat API</li>
+					<li>Relate logits, log probabilities, probabilities, and token rankings</li>
+					<li>Explain how output-distribution access can support extraction and adversarial optimization</li>
+				</ul>
+			</blockquote>
+
+			<h2 id="logprobs-what-the-model-actually-computes">Logprobs: What the Model Actually Computes</h2>
+
+			<p>
+				An LLM produces a <strong>probability distribution over tokens</strong> at each step. The API can return
+				these as <code>logprobs</code>. This is the raw output before sampling, and it reveals information the final
+				text doesn't.
+			</p>
+
+			<h3 id="exercise-121-logprobs">Exercise 1.2.1: Logprobs</h3>
+
+			<blockquote>
+				<p>
+					<strong>Difficulty</strong>: 2/5<br />
+					<strong>Importance</strong>: 3/5
+				</p>
+			</blockquote>
+
+			<p>
+				Use the
+				<a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create"
+					>Chat Completions</a
+				>
+				API (<code>openrouter_client.chat.completions.create</code>) to make a request with
+				<code>logprobs=True</code> and examine what comes back. Pass
+				<code>extra_body={"provider": {"require_parameters": True}}</code> so OpenRouter routes the request to a
+				provider that supports <code>logprobs</code> and <code>top_logprobs</code>.
+			</p>
+
+			<!-- Replaces the Python code block: the setup, the function to write,
+			     the printed output and the test run. -->
+			<div class="exercise">
+				<section>
+					<form id="run-form" novalidate>
+						<div class="controls">
+							<div class="wide">
+								<label for="model">model</label>
+								<input id="model" type="text" value="openai/gpt-4o-mini" readonly />
+							</div>
+							<div class="wide">
+								<label for="prompt">prompt</label>
+								<input id="prompt" type="text" value="My favorite joke" maxlength="500" autocomplete="off" />
+							</div>
+							<div>
+								<label for="max_tokens">max_tokens</label>
+								<input id="max_tokens" type="number" value="50" min="1" max="50" step="1" />
+							</div>
+							<div>
+								<label for="top_logprobs">top_logprobs</label>
+								<input id="top_logprobs" type="number" value="5" min="0" max="20" step="1" />
+							</div>
+						</div>
+						<div class="actions">
+							<button id="run" type="submit">Run</button>
+							<span id="run-status" class="status" role="status" aria-live="polite"></span>
+						</div>
+						<p id="run-notice" class="notice" role="alert" hidden></p>
+					</form>
+				</section>
+
+				<section>
+					<h4>Request</h4>
+					<pre id="request-json" tabindex="0" aria-label="Request JSON"></pre>
+				</section>
+
+				<section>
+					<h4>Response</h4>
+					<pre id="response-json" tabindex="0" aria-label="Raw response JSON"></pre>
+				</section>
+
+				<section>
+					<pre id="output" tabindex="0" aria-label="Output"></pre>
+				</section>
+
+				<section>
+					<h4><span class="mono">test_get_completion_with_logprobs</span></h4>
+					<p class="mono">solution("Hello", max_tokens=16, top_logprobs=3)</p>
+					<ul id="test-checks" class="checks"></ul>
+					<pre id="test-output" aria-label="Test output"></pre>
+					<div class="actions">
+						<button id="run-test" type="button">Run test</button>
+						<span id="test-status" class="status" role="status" aria-live="polite"></span>
+					</div>
+					<p id="test-notice" class="notice" role="alert" hidden></p>
+				</section>
+			</div>
+
+			<p><strong>Question: How can logprobs be misused by an attacker?</strong></p>
+			<details>
+				<summary>Answer</summary>
+				<blockquote>
+					<p>
+						Logprobs leak information about the model's internal state beyond what sampled tokens alone reveal. The
+						key threats include:
+					</p>
+					<ul>
+						<li>
+							<strong>Adversarial prompt optimization</strong>: logprobs provide a differentiable-like signal that
+							attackers can use to iteratively refine jailbreak prompts. Instead of random guessing, they measure
+							which token substitutions increase the probability of harmful completions, effectively using logprobs
+							as a black-box gradient.
+						</li>
+						<li>
+							<strong>Model distillation/stealing</strong>: logprobs expose the model's full probability
+							distribution (or top-k), which provides far richer training signal than sampled tokens alone. An
+							attacker can train a smaller "student" model on these soft labels, efficiently cloning the target
+							model's behavior at a fraction of the original training cost. The attacker can also extract
+							information about the model architecture and model weights via special attacks (eg, see
+							<a href="https://github.com/AI-Security-Bootcamp/aisb/tree/main/3.5-weight-extraction"
+								>3.5-weight-extraction</a
+							>)
+						</li>
+					</ul>
+					<p>
+						Logprobs can also aid <strong>system prompt extraction</strong> and
+						<strong>model fingerprinting</strong> (probability distributions can identify the model version or
+						provider). This is why some providers restrict or disable logprobs access.
+					</p>
+				</blockquote>
+			</details>
+		</main>
+
+		<footer class="site-footer">
+			<p>
+				Adapted from
+				<a href="https://github.com/AI-Security-Bootcamp/aisb/blob/main/1.2-logprobs/section2_instructions.md"
+					>Day 1 — Section 2: Log Probabilities</a
+				>
+				in the <a href="https://github.com/AI-Security-Bootcamp/aisb">AI Security Bootcamp</a> repo. Licensed
+				<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, the same as the original.
+				<a href="https://github.com/bigjosh/aisb-interactive/blob/main/CHANGES.md">Changes from the original</a>.
+			</p>
+		</footer>
+	</body>
+</html>
