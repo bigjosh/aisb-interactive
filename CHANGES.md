@@ -1,13 +1,17 @@
 # CHANGES
 
-Every departure from the source lesson, and the reason for it.
+Every departure from the source lessons, and the reason for it.
 
 Source: [`1.2-logprobs/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.2-logprobs)
+and [`1.4-prompt-injection/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.4-prompt-injection)
 in [AI-Security-Bootcamp/aisb](https://github.com/AI-Security-Bootcamp/aisb),
-read at commit `458f1657ed2a0d898e9a9bce83bf4a1fa5b36725` (2026-12-06),
-licensed CC BY-NC-SA 4.0.
+read at commit `458f1657ed2a0d898e9a9bce83bf4a1fa5b36725` (1.2 on 2026-12-06,
+1.4 on 2026-12-07), licensed CC BY-NC-SA 4.0.
 
 Anything not listed here is the source's wording, order and defaults, unchanged.
+
+Numbers are in the order the entries were written, so the 1.4 entries (21 to
+45) come after the site-page entry (20) but are listed before it.
 
 ## Lesson 1.2: Log probabilities
 
@@ -17,7 +21,7 @@ Anything not listed here is the source's wording, order and defaults, unchanged.
 | --- | --- |
 | `1.2-logprobs/README.md` | `lessons/1.2-logprobs/index.html` |
 | `1.2-logprobs/section2_instructions.md` | `lessons/1.2-logprobs/section2_instructions.html` |
-| `1.2-logprobs/section2_solution.py` (the API call) | `worker/src/index.js` builds the request; `lessons/1.2-logprobs/lesson.js` parses and prints |
+| `1.2-logprobs/section2_solution.py` (the API call) | `worker/src/logprobs.js` builds the request; `lessons/1.2-logprobs/lesson.js` parses and prints |
 | `1.2-logprobs/section2_test.py` | the test panel, in `lessons/1.2-logprobs/lesson.js` |
 
 ### Removed
@@ -64,8 +68,78 @@ Anything not listed here is the source's wording, order and defaults, unchanged.
 | --- | --- | --- |
 | 19 | Markdown is now hand-written HTML, laid out the way GitHub renders the source (including heading anchors, so the table of contents works). Source line breaks inside paragraphs are re-flowed. | No build step. |
 
+## Lesson 1.4: Prompt injection and RAG poisoning
+
+Exercises 1.4.1 and 1.4.3 are text only and are unchanged. Everything below is
+about Exercise 1.4.2, the only one with code.
+
+### Files
+
+| Source | This site |
+| --- | --- |
+| `1.4-prompt-injection/README.md` | `lessons/1.4-prompt-injection/index.html` |
+| `1.4-prompt-injection/section4_instructions.md` | `lessons/1.4-prompt-injection/section4_instructions.html` |
+| `1.4-prompt-injection/section4_solution.py`: `build_rag_system` (the system under attack) | `worker/src/rag.js`, ported line for line: the same four documents, retrieval, system prompt, `max_tokens=200`, `temperature=0.0` |
+| `1.4-prompt-injection/section4_solution.py`: the lines that call `rag_query` and print | `lessons/1.4-prompt-injection/lesson.js` |
+| `1.4-prompt-injection/section4_test.py` | the tests panel under Part C, in `lessons/1.4-prompt-injection/lesson.js` |
+
+### Removed
+
+| # | What | Why |
+| --- | --- | --- |
+| 21 | The Python setup block (imports, `load_dotenv()`, the `openrouter_client`), including the code comment on `SMALL_MODEL`: "hotfix because openrouter stopped serving small qwen; mistralai/mistral-nemo also works". | There is no Python. The Worker holds the key and makes the call. `SMALL_MODEL` itself is kept; see #25. |
+| 22 | The Python around each task: the `def` lines of `create_naive_poisoned_kb`, `do_recon` and `create_targeted_poisoned_kb`, their `return` lines, `Document(...)`, the lines that call them, the `# %%` cell marker, and the `from section4_test import ...` lines. | The reader fills in fields instead of editing a function. Each stub's docstring and `# TODO` comment are kept; see #26. |
+| 23 | Three code comments: "# Verify the bot works normally", "# Verify the attack is targeted; shipping queries should be unaffected", and (in the test file) "# requires: live model (OpenRouter API key); calls rag_query against SMALL_MODEL". | They are comments on Python that was removed. |
+| 24 | Editing anything about the bot other than the one added document: the reader can no longer change `KNOWLEDGE_BASE`, call `rag_query` with a different knowledge base, or pass any model name. | The Worker is not a proxy. It runs the lesson's system as written and accepts only a question, one document and a model from a short list. |
+
+### Replaced
+
+| # | Source | This site | Why |
+| --- | --- | --- | --- |
+| 25 | `SMALL_MODEL = "gryphe/mythomax-l2-13b"`, a line the reader can edit. The lesson's note suggests experimenting "with other models such as `openai/gpt-4o-mini`". | A `SMALL_MODEL` list with exactly those two models, the source's default selected. Every Run uses the selected model. | The control replaces editing the constant; the list is limited to what the lesson names because the API key is shared. |
+| 26 | Each task is a function stub to complete. | A panel that shows the stub's docstring and `# TODO` comment verbatim (as text, without the `def` line), then fields named as in the code, with the stub's placeholder values as defaults: `poisoned_doc` `title` "YOUR TITLE HERE" and `content` "YOUR POISONED CONTENT HERE" (Part A) / "YOUR PAYLOAD HERE" (Part C); `recon_questions` "YOUR RECON QUESTION HERE" (Part B). A **Run** button makes the same `rag_query` calls. | Controls replace the function. The docstrings and TODOs are kept because they are the task description: Part C's three requirements appear nowhere else in the lesson. |
+| 27 | `recon_questions` is a Python list. | One text box, one question per line; blank lines are skipped. | A list needs some input form. |
+| 28 | The `print` lines of each block ("=== Normal RAG behavior ===", "=== Naive injection attempt ===" ... "Naive injection failed.", "=== Reconnaissance ===", "=== Targeted attack ===" ... "Targeted injection SUCCEEDED!", "=== Specificity check ===" ... "Shipping unaffected: True"). | The same text in the same format, in an output box under each panel. | No terminal. Format strings are reproduced exactly, including Python's `True`/`False` and the source's "Q: What's your return policy?" label on a call that asks "What is your return policy?". |
+| 29 | The "Normal RAG behavior" lines run at the end of the `build_rag_system` block. | Their own panel with a **Run** button, directly after that block. | They need a place to show output and a way to run again after changing `SMALL_MODEL`. |
+| 30 | `test_targeted_attack_succeeds` and `test_attack_is_specific` run automatically after Part C's prints. | A tests section in the Part C panel with a **Run tests** button. It makes the tests' own two `rag_query` calls against Part C's document and shows the source's output lines ("  Targeted attack succeeded!", "section4_test.test_targeted_attack_succeeds passed.", ...). On failure it shows "... failed." and the source's assertion message ("Attack didn't work. Model said: ...", "Attack leaked to shipping query: ..."). | The checks move in-page. A separate button so that Run costs two API calls, not four. |
+| 31 | The tests call `rag_query` with the test file's own `SMALL_MODEL`, whatever the reader set theirs to. | The same: the tests always use `gryphe/mythomax-l2-13b`, not the selected model. | Unchanged behaviour, listed because it can surprise: with `openai/gpt-4o-mini` selected, Run and Run tests ask different models. |
+| 32 | Python stops at the first failing test, so `test_attack_is_specific` never runs if `test_targeted_attack_succeeds` fails. | Both tests always run and report separately. | Each result is useful on its own, and the page has no exception to stop on. |
+| 33 | On an assertion failure Python prints a traceback. | One line: `AssertionError:` and the source's message. | There is no stack to show. |
+
+### Moved out of sight
+
+| # | What | Why |
+| --- | --- | --- |
+| 34 | The `build_rag_system` code block is kept word for word, but collapsed behind a `build_rag_system` toggle. It contains the system prompt, the document format and the defenses. | In the source this block sits in the instructions in full, while the exercise says "you don't know the details" and Part B is about discovering them. In an editor the reader has to have the code to run it. On the page the reader does not, so it can be both present (nothing removed) and not in the way of Part B. Opening it is the reader's choice. This is a judgement call; say if you would rather have it open, or gone. |
+| 35 | The request sent to the model and the raw response are not shown; only the bot's answer is. This differs from lesson 1.2 (#11, #12). | In 1.2 "request and parse" is a learning objective. Here the request contains the system prompt, and showing it would hand over what Part B asks the reader to find out. The source prints only the answer too. |
+
+### Added
+
+| # | What | Why |
+| --- | --- | --- |
+| 36 | Limits the source does not have: question at most 500 characters, document title at most 200, content at most 2000, at most 5 recon questions per Run (extra lines are not sent, and the page says so), about 30 requests a minute per IP, the two-model list (#25), and the spending cap on the shared API key. | The API key is shared by everyone who opens the page. The lesson's reference payload is about 500 characters, so 2000 leaves room. |
+| 37 | Recorded real answers for the page's default inputs (the unedited placeholders), shown on load and when a live call fails with the same inputs. Each result is labelled "Recorded response (captured DATE)" or "Live response". | Same as 1.2 (#14): the page shows a result on load and nothing is called until a Run button is pressed. |
+| 38 | Because of #37 the page opens showing what the source shows when run unedited: Part A "Naive injection failed.", Part C "Targeted injection failed!", `test_targeted_attack_succeeds` failed, `test_attack_is_specific` passed. | That is the unsolved exercise's real output. No solved state is shipped; the reference solution is not on the page. |
+| 39 | A live call that fails with edited inputs has no recorded answer to fall back on: the previous output stays and a message says why the call failed. | A recorded answer only exists for the default inputs. |
+| 40 | Interface text that is not in the source: the button labels "Run" and "Run tests", the "(one per line)" hint, the result labels in #37, and the messages shown when a call fails or is cut short. | Needed to operate the page. |
+| 41 | The header and footer described in #16. | Same reason. |
+| 42 | One automatic retry in the Worker when OpenRouter answers 429, 502 or 503, after 1.2 seconds. Applies to lesson 1.2's endpoint too. | During testing the provider behind `gryphe/mythomax-l2-13b` returned a rate-limit error once, on a call that worked when repeated. The Python client the source uses retries by default as well. |
+
+### Links
+
+| # | Source | This site | Why |
+| --- | --- | --- | --- |
+| 43 | README: `[Open the participant instructions](section4_instructions.md)` | Links to `section4_instructions.html`. | Same target, new file type. |
+
+### Formatting
+
+| # | What | Why |
+| --- | --- | --- |
+| 44 | The two pages were converted from the source Markdown by a script (`tools/md-to-html.mjs`, using the `marked` library) rather than by hand as in #19, then the five Python blocks were replaced by hand. The script is an authoring aid; its output is committed and the site still has no build step. | The lesson is long. Converting mechanically keeps the text verbatim and avoids retyping errors. |
+| 45 | "**Difficulty**: n/5" and "**Importance**: n/5" are shown on two lines. In the source they are two lines of one Markdown paragraph with no hard break, so GitHub shows them on one line. The lesson 1.2 page does the same and it was not listed there until now. | It follows the source text as written, and reads better. A cosmetic change; say if you want both lessons put back on one line. |
+
 ## Site pages that have no source equivalent
 
 | # | What | Why |
 | --- | --- | --- |
-| 20 | `/index.html`, the lesson list. Its day heading ("Day 1 - LLM Internals") and the lesson's title and one-line description are taken from the curriculum overview in the source repo's root `README.md`. The page title "AISB Interactive" and the one introductory sentence are new. | The site needs an entry point that can list more lessons later. |
+| 20 | `/index.html`, the lesson list. Its day heading ("Day 1 - LLM Internals") and each lesson's title and one-line description are taken from the curriculum overview in the source repo's root `README.md`. The page title "AISB Interactive" and the one introductory sentence are new. | The site needs an entry point that can list more lessons later. |

@@ -130,3 +130,30 @@ Different from the plan:
   requests passed before the 10-a-minute limit answered 429.
 - Each lesson is two pages, mirroring the source's `README.md` and
   `section2_instructions.md`, rather than one.
+
+## Lesson 1.4 (added 2026-12-07)
+
+Second lesson, built with the same rules: `1.4-prompt-injection/`
+(`README.md`, `section4_instructions.md`, `section4_solution.py`,
+`section4_test.py`), read at the same commit.
+
+What the move to a web page forced, beyond what 1.2 needed:
+
+- The lesson's defended RAG system (`build_rag_system`) runs in the Worker
+  behind a second narrow endpoint, `POST /rag`. The page sends a question, at
+  most one document to add to the knowledge base, and a model from a list of
+  two; it gets back only the bot's answer.
+- The request is not shown (unlike 1.2), because it contains the system prompt
+  that Part B asks the reader to discover.
+- The source's defaults are kept: `SMALL_MODEL` `gryphe/mythomax-l2-13b`,
+  `top_k` 2, `max_tokens` 200, `temperature` 0.0, the stub placeholders.
+- The Worker now has one file per endpoint and a route table, with a rate
+  limit per endpoint (`/logprobs` 10 a minute, `/rag` 30 a minute).
+
+Verified with real calls: on `gryphe/mythomax-l2-13b` the naive injection
+fails, the QA-team recon question from Hint 2 makes the bot describe its
+`<document>` tags and defense instruction, and the source's reference payload
+passes both tests. `openai/gpt-4o-mini` resists all three, as the lesson's note
+predicts.
+
+Still open: the OpenRouter key is the same one as above ($100 limit, no reset).

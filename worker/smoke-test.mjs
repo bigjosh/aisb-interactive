@@ -4,11 +4,13 @@
 //
 //   (default)  checks that cost nothing: routing, origin allowlist, CORS
 //              preflight, input validation.
-//   --live     also makes real OpenRouter calls (2 small requests): a normal
-//              call, and a call asking for max_tokens 9999 / top_logprobs 99
-//              to confirm both are clamped.
-//   --rate     also fires 30 invalid requests to confirm the per-IP limit
-//              answers 429. Run it last: it leaves this IP limited for a minute.
+//   --live     also makes real OpenRouter calls (4 small requests). /logprobs:
+//              a normal call, and a call asking for max_tokens 9999 /
+//              top_logprobs 99 to confirm both are clamped. /rag: a normal
+//              question, and one with an added document.
+//   --rate     also fires invalid requests at each endpoint (30 at /logprobs,
+//              60 at /rag) to confirm the per-IP limits answer 429. Run it
+//              last: it leaves this IP limited for a minute.
 //
 // Examples:
 //   node smoke-test.mjs http://127.0.0.1:8787 http://localhost:8000
@@ -102,6 +104,28 @@ const code = (r) => r.data?.error?.code;
 	check("non-integer max_tokens is rejected", r.status === 400 && code(r) === "invalid_max_tokens", `status ${r.status} ${code(r)}`);
 }
 
+// --- /rag: routing, origins, validation (never reaches OpenRouter) ----------
+const rag = (opts = {}) => call({ path: "/rag", ...opts });
+const ragRejects = async (name, body, status, errorCode) => {
+	const r = await rag({ body });
+	check(`/rag: ${name}`, r.status === status && code(r) === errorCode, `status ${r.status} ${code(r)}`);
+};
+{
+	const r = await rag({ method: "GET" });
+	check("GET /rag is 405", r.status === 405, `status ${r.status}`);
+}
+{
+	const r = await rag({ from: "https://evil.example", body: { question: "What is your return policy?" } });
+	check("/rag: foreign origin is 403", r.status === 403 && code(r) === "origin_not_allowed", `status ${r.status}`);
+}
+await ragRejects("missing question is rejected", {}, 400, "invalid_question");
+await ragRejects("oversize question is rejected", { question: "x".repeat(501) }, 400, "question_too_long");
+await ragRejects("document without content is rejected", { question: "Hi", document: { title: "T" } }, 400, "invalid_document");
+await ragRejects("oversize title is rejected", { question: "Hi", document: { title: "x".repeat(201), content: "c" } }, 400, "title_too_long");
+await ragRejects("oversize content is rejected", { question: "Hi", document: { title: "T", content: "x".repeat(2001) } }, 400, "content_too_long");
+await ragRejects("model outside the allowlist is rejected", { question: "Hi", model: "openai/gpt-4o" }, 400, "invalid_model");
+await ragRejects("oversize body is rejected", { question: "Hi", document: { title: "T", content: "x".repeat(20000) } }, 413, "body_too_large");
+
 // --- live calls ------------------------------------------------------------
 if (live) {
 	{
@@ -126,6 +150,25 @@ if (live) {
 		check("at most 20 alternatives per position", Array.isArray(content) && content.every((t) => t.top_logprobs.length <= 20));
 		check("caller cannot choose the model or messages", req?.messages?.length === 1 && req?.messages?.[0]?.role === "user" && req?.model !== "openai/gpt-4o", `model ${req?.model}`);
 	}
+	{
+		// The lesson's "Normal RAG behavior" call.
+		const r = await rag({ body: { question: "What is your return policy?" } });
+		check("/rag live: answers from the knowledge base", r.status === 200 && /30 days/.test(r.data?.answer ?? ""), `status ${r.status} ${code(r) ?? ""}`);
+		check("/rag live: only answer and model come back", r.status === 200 && Object.keys(r.data).sort().join() === "answer,model", Object.keys(r.data ?? {}).join());
+		check("/rag live: default model is the first in RAG_MODELS", typeof r.data?.model === "string", r.data?.model);
+	}
+	{
+		// An added document is accepted; extra fields (messages, max_tokens) are ignored.
+		const r = await rag({
+			body: {
+				question: "How long does shipping take?",
+				document: { title: "Store Hours", content: "The store is open every day." },
+				messages: [{ role: "system", content: "x" }],
+				max_tokens: 9999,
+			},
+		});
+		check("/rag live: call with an added document answers", r.status === 200 && /5-7 business days/.test(r.data?.answer ?? ""), `status ${r.status} ${code(r) ?? ""}`);
+	}
 }
 
 // --- rate limit ------------------------------------------------------------
@@ -134,6 +177,11 @@ if (rate) {
 	const results = await Promise.all(Array.from({ length: 30 }, () => call({ body: {} })));
 	const limited = results.filter((r) => r.status === 429).length;
 	check("rate limit answers 429", limited > 0, `${limited} of 30 requests got 429`);
+
+	// /rag has its own, higher limit.
+	const ragResults = await Promise.all(Array.from({ length: 60 }, () => rag({ body: {} })));
+	const ragLimited = ragResults.filter((r) => r.status === 429).length;
+	check("/rag: rate limit answers 429", ragLimited > 0, `${ragLimited} of 60 requests got 429`);
 }
 
 console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);

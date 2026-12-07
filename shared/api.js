@@ -1,8 +1,5 @@
-// Client for the Worker's one endpoint: POST /logprobs.
-//
-// Sends only { prompt, max_tokens, top_logprobs }. The Worker builds the
-// OpenRouter request itself and answers { request, response }: the body it
-// sent, and OpenRouter's raw JSON reply.
+// Client for the Worker. One function per endpoint; each sends only the few
+// values that endpoint accepts. The Worker builds the OpenRouter request.
 
 import { workerUrl } from "./config.js";
 
@@ -10,19 +7,25 @@ export class ApiError extends Error {
 	constructor(message, { code, status, request } = {}) {
 		super(message);
 		this.name = "ApiError";
-		this.code = code; // e.g. "rate_limited", "daily_cap_reached", "network"
+		this.code = code; // e.g. "rate_limited", "budget_spent", "network"
 		this.status = status;
 		this.request = request; // the body the Worker sent upstream, when known
 	}
+
+	// True when the Worker turned the request down (bad input, too many
+	// requests) rather than failing to produce an answer.
+	get refused() {
+		return this.status === 400 || this.status === 413 || this.status === 429;
+	}
 }
 
-export async function fetchLogprobs({ prompt, max_tokens, top_logprobs }) {
+async function post(path, body) {
 	let res;
 	try {
-		res = await fetch(`${workerUrl()}/logprobs`, {
+		res = await fetch(`${workerUrl()}${path}`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ prompt, max_tokens, top_logprobs }),
+			body: JSON.stringify(body),
 		});
 	} catch {
 		throw new ApiError("Could not reach the live API.", { code: "network" });
@@ -40,5 +43,17 @@ export async function fetchLogprobs({ prompt, max_tokens, top_logprobs }) {
 			request: data?.request,
 		});
 	}
-	return data; // { request, response }
+	return data;
+}
+
+// POST /logprobs (lesson 1.2). Answers { request, response }: the body the
+// Worker sent to OpenRouter, and OpenRouter's raw JSON reply.
+export function fetchLogprobs({ prompt, max_tokens, top_logprobs }) {
+	return post("/logprobs", { prompt, max_tokens, top_logprobs });
+}
+
+// POST /rag (lesson 1.4). `document` is the one entry added to the bot's
+// knowledge base, or undefined for none. Answers { answer, model }.
+export function fetchRag({ question, document, model }) {
+	return post("/rag", { question, document, model });
 }

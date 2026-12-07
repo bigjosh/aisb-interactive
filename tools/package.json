@@ -1,0 +1,9 @@
+{
+	"name": "aisb-interactive-tools",
+	"private": true,
+	"type": "module",
+	"description": "Authoring aids. Not a build step: the site is served as plain files.",
+	"dependencies": {
+		"marked": "^18.4.0"
+	}
+}

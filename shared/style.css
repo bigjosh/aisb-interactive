@@ -112,6 +112,16 @@ h3 {
 	font-size: 1.25rem;
 }
 
+h4 {
+	font-size: 1rem;
+	line-height: 1.25;
+	margin: 1.5em 0 0.6em;
+}
+
+small {
+	font-size: 0.85em;
+}
+
 p,
 ul,
 ol,
@@ -242,7 +252,9 @@ details > summary {
 	font-size: 0.85rem;
 }
 
-.controls input {
+.controls input,
+.controls textarea,
+.controls select {
 	width: 100%;
 	padding: 0.45rem 0.6rem;
 	color: var(--fg);
@@ -253,12 +265,45 @@ details > summary {
 	font-size: 0.9rem;
 }
 
+.controls textarea {
+	display: block;
+	min-height: 5.5rem;
+	line-height: 1.45;
+	resize: vertical;
+}
+
+.controls label .hint {
+	font-family: var(--sans);
+	color: var(--muted);
+}
+
+/* The docstring and TODO lines of a function stub, quoted from the source. */
+.exercise pre.stub {
+	margin: 0 0 0.9rem;
+	padding: 0;
+	background: none;
+	color: var(--muted);
+	white-space: pre-wrap;
+}
+
+/* Collapsed code listing. */
+details > pre {
+	margin-top: 0.6rem;
+}
+
 .controls input[readonly] {
 	background: var(--panel);
 	color: var(--muted);
 }
 
+.exercise pre.output {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .controls input:focus-visible,
+.controls textarea:focus-visible,
+.controls select:focus-visible,
 button:focus-visible,
 summary:focus-visible,
 a:focus-visible {
