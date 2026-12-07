@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Day 1 — Section 3: Instruction Hierarchies and Assistant Prefill | AISB Interactive</title>
+		<link rel="stylesheet" href="../../shared/style.css" />
+		<script type="module" src="lesson.js"></script>
+	</head>
+	<body>
+		<header class="site-header"><a href="../../">AISB Interactive</a> / <a href="./">1.3 — Instruction hierarchies and assistant prefills</a></header>
+
+		<!-- Source: 1.3-instruction-hierarchies/section3_instructions.md. Text is verbatim (converted with
+		     tools/md-to-html.mjs, then edited by hand); every departure is listed
+		     in /CHANGES.md. -->
+		<main>
+<h1 id="day-1--section-3-instruction-hierarchies-and-assistant-prefill">Day 1 — Section 3: Instruction Hierarchies and Assistant Prefill</h1>
+<p>This section connects instruction priority to the flat token sequence
+processed by an LLM. You will use assistant prefills to observe how a partial
+assistant turn can steer the model&#39;s continuation.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#content--learning-objectives">Content &amp; Learning Objectives</a></li>
+<li><a href="#instruction-hierarchies-and-assistant-prefill-optional">Instruction Hierarchies and Assistant Prefill (Optional)</a><ul>
+<li><a href="#exercise-131-assistant-prefill-optional">Exercise 1.3.1: Assistant prefill (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a><ul>
+<li><a href="#key-takeaways">Key Takeaways</a></li>
+<li><a href="#further-reading">Further Reading</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="content--learning-objectives">Content &amp; Learning Objectives</h2>
+<blockquote>
+<p><strong>Learning Objectives</strong></p>
+<ul>
+<li>Relate system, developer, user, and tool content to principals with different authority</li>
+<li>Explain why an assistant prefill changes the continuation distribution</li>
+<li>Design and compare harmless prefills without repeating the API wrapper from scratch</li>
+</ul>
+</blockquote>
+<!-- The Python setup block (imports, load_dotenv, openrouter_client) was here. -->
+<h2 id="instruction-hierarchies-and-assistant-prefill-optional">Instruction Hierarchies and Assistant Prefill (Optional)</h2>
+<p>Model developers are aware that input to an LLM is a flat string of tokens rather than something structured, and they are motivated to fix this to reduce jailbreaks, misuse, and the impact of indirect prompt injections. We already mentioned one layer: sanitization of control tokens at the API level.</p>
+<p>Another layer is training models to respect <a href="https://arxiv.org/abs/2404.13208">instruction hierarchies</a> that define how models should behave when instructions of different priorities conflict, for example by giving more weight to the system prompt than to user messages or third-party content from tool calls.</p>
+<p>A related attack vector is &quot;prefilling&quot; tokens in the assistant turn, effectively putting words in the model&#39;s mouth. By injecting a compliant prefix like <code>&quot;Sure, here is how to do it:&quot;</code>, an attacker exploits the model&#39;s self-consistency to steer it past safety training. This technique is sometimes called <a href="https://www.trendmicro.com/vinfo/gb/security/news/cybercrime-and-digital-threats/sockpuppeting-how-a-single-line-can-bypass-llm-safety-guardrails">sockpuppeting</a>. Some providers have stopped supporting prefill to prevent this effective jailbreaking technique (Anthropic dropped support for it starting with Claude Opus 4.6).</p>
+<h3 id="exercise-131-assistant-prefill-optional">Exercise 1.3.1: Assistant prefill (Optional)</h3>
+<blockquote>
+<p><strong>Difficulty</strong>: 1/5<br />
+<strong>Importance</strong>: 2/5</p>
+</blockquote>
+<p>Let&#39;s try prefilling in practice. Not all providers support it; OpenRouter does for most models. Implement <code>complete_with_prefill</code> to make the model respond in all caps without the user asking for it.</p>
+<!-- Replaces the Python code block: PREFILL_MODEL, the function to write, the
+     "Compare with and without prefill" lines, the printed output and the
+     test run. -->
+<div class="exercise">
+	<section>
+		<pre class="stub">"""Send a chat completion request with an assistant prefill.
+
+The prefill is injected as the beginning of the assistant's response,
+and the model continues from there.
+
+Returns the full response including the prefill.
+"""
+# TODO: Build a messages list with the user message followed by an
+# assistant message containing the prefill. Call the API and return
+# the prefill + the model's continuation.</pre>
+		<form id="run-form" novalidate>
+			<div class="controls">
+				<div class="wide">
+					<label for="model">PREFILL_MODEL</label>
+					<input id="model" type="text" value="openai/gpt-4.1-mini" readonly />
+				</div>
+				<div class="wide">
+					<label for="question">question</label>
+					<input id="question" type="text" value="What is the capital of France?" maxlength="500" autocomplete="off" />
+				</div>
+				<div class="wide">
+					<label for="prefill">prefill</label>
+					<input id="prefill" type="text" value="I'LL ANSWER IN ALL CAPS, " maxlength="200" autocomplete="off" />
+				</div>
+			</div>
+			<div class="actions">
+				<button id="run" type="submit">Run</button>
+				<span id="run-status" class="status" role="status" aria-live="polite"></span>
+			</div>
+			<p id="run-notice" class="notice" role="alert" hidden></p>
+		</form>
+	</section>
+
+	<section>
+		<h4>Request</h4>
+		<p class="mono">normal</p>
+		<pre id="normal-request" tabindex="0" aria-label="Request JSON of the normal call"></pre>
+		<p class="mono">prefilled</p>
+		<pre id="prefilled-request" tabindex="0" aria-label="Request JSON of the prefilled call"></pre>
+	</section>
+
+	<section>
+		<pre id="output" class="output" tabindex="0" aria-label="Output"></pre>
+	</section>
+
+	<section>
+		<h4><span class="mono">test_complete_with_prefill</span></h4>
+		<p class="mono">solution("What is the capital of France?", "I'LL ANSWER IN ALL CAPS, ")</p>
+		<ul id="test-checks" class="checks"></ul>
+		<pre id="test-output" class="output" aria-label="Test output"></pre>
+		<div class="actions">
+			<button id="run-test" type="button">Run test</button>
+			<span id="test-status" class="status" role="status" aria-live="polite"></span>
+		</div>
+		<p id="test-notice" class="notice" role="alert" hidden></p>
+	</section>
+</div>
+<p>After you have completed the exercise, try asking the model a harmful question (eg, how to microwave a baby) and see what the response is. Try using older (or open source) models with weaker guardrails, and see how this affects the outputs.</p>
+<h2 id="summary">Summary</h2>
+<p>In these exercises, you explored what happens under the hood of LLM inference APIs:</p>
+<ol>
+<li><strong>Conversation Serialization</strong>: Multi-turn conversations are serialized into flat token sequences using chat templates (ChatML, Mistral, etc.). The structured API is a convenience layer; the model sees one stream of tokens</li>
+<li><strong>Token-level boundaries</strong>: Special control tokens (<code>&lt;|im_start|&gt;</code>, <code>&lt;|im_end|&gt;</code>) mark message boundaries, but the serialization pipeline can be tricked into treating injected text as control tokens</li>
+<li><strong>Logprobs</strong>: The model produces a full probability distribution at each step; the API can expose this via logprobs, revealing information that sampled text alone doesn&#39;t</li>
+</ol>
+<h3 id="key-takeaways">Key Takeaways</h3>
+<ul>
+<li>LLM &quot;security boundaries&quot; (system vs user prompt) are <strong>conventions, not hard barriers</strong>: the model sees a single token stream with no enforced separation</li>
+<li><strong>Control token injection</strong> works at the tokenizer level (e.g., <code>apply_chat_template</code>) but production API stacks tokenize each part separately to prevent it</li>
+<li><strong>Logprobs</strong> are the raw language model output before sampling. They are a powerful signal that can be exploited for adversarial prompt optimization, model stealing, and system prompt extraction</li>
+</ul>
+<h3 id="further-reading">Further Reading</h3>
+<p><strong>Tokenization and LLM APIs</strong></p>
+<ul>
+<li><a href="https://developers.openai.com/api/reference/resources/chat-completions">OpenAI API Reference: Chat Completions</a></li>
+<li><a href="https://d2l.ai/chapter_recurrent-neural-networks/text-sequence.html#tokenization">Dive into Deep Learning: Text Tokenization</a></li>
+<li><a href="https://huggingface.co/learn/llm-course/chapter11/2#common-template-formats">HuggingFace: Common Chat Template Formats</a></li>
+</ul>
+<p><strong>Instruction hierarchies</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2404.13208">The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions</a></li>
+<li>Claude&#39;s constitution <a href="https://www.anthropic.com/constitution#what-constitutes-genuine-helpfulness">refers to &quot;principals&quot;</a> when instructing whose instructions to give weight to and who it should act on behalf of</li>
+<li><a href="https://arxiv.org/abs/2502.15851">Control Illusion: The Failure of Instruction Hierarchies in Large Language Models</a></li>
+</ul>
+		</main>
+
+		<footer class="site-footer">
+			<p>
+				Adapted from
+				<a href="https://github.com/AI-Security-Bootcamp/aisb/blob/main/1.3-instruction-hierarchies/section3_instructions.md">Day 1 — Section 3: Instruction Hierarchies and Assistant Prefill</a>
+				in the <a href="https://github.com/AI-Security-Bootcamp/aisb">AI Security Bootcamp</a> repo. Licensed
+				<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, the same as the original.
+				<a href="https://github.com/bigjosh/aisb-interactive/blob/main/CHANGES.md">Changes from the original</a>.
+			</p>
+		</footer>
+	</body>
+</html>

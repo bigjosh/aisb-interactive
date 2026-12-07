@@ -10,6 +10,7 @@ VS Code and Python.
 | Lesson | Page | Source |
 | --- | --- | --- |
 | 1.2 — Log probabilities | [lessons/1.2-logprobs/](https://bigjosh.github.io/aisb-interactive/lessons/1.2-logprobs/) | [1.2-logprobs/](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.2-logprobs) |
+| 1.3 — Instruction hierarchies and assistant prefills | [lessons/1.3-instruction-hierarchies/](https://bigjosh.github.io/aisb-interactive/lessons/1.3-instruction-hierarchies/) | [1.3-instruction-hierarchies/](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.3-instruction-hierarchies) |
 | 1.4 — Prompt injection and RAG poisoning | [lessons/1.4-prompt-injection/](https://bigjosh.github.io/aisb-interactive/lessons/1.4-prompt-injection/) | [1.4-prompt-injection/](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.4-prompt-injection) |
 
 The pages follow the source lessons word for word. [CHANGES.md](CHANGES.md)
@@ -25,12 +26,14 @@ lessons/1.2-logprobs/    one folder per lesson, named as in the source repo
   section2_instructions.html   the exercise, interactive
   lesson.js                the exercise's logic
   examples/                recorded real responses + record.mjs
-lessons/1.4-prompt-injection/   same shape (section4_instructions.html)
+lessons/1.3-instruction-hierarchies/   same shape (section3_instructions.html)
+lessons/1.4-prompt-injection/          same shape (section4_instructions.html)
 shared/                  styles, config (Worker URL), API client
 worker/                  Cloudflare Worker that holds the OpenRouter key
   src/index.js             routing, origin allowlist, rate limits
   src/http.js              shared helpers; the one place that calls OpenRouter
   src/logprobs.js          POST /logprobs (lesson 1.2)
+  src/prefill.js           POST /prefill (lesson 1.3)
   src/rag.js               POST /rag (lesson 1.4)
 tools/                   authoring aid: Markdown to page HTML (not a build step)
 ```
@@ -50,6 +53,13 @@ request (model from config, one user message, `logprobs: true`,
 prompt ≤ 500 characters) and returns `{request, response}`: the body it sent and
 OpenRouter's raw reply.
 
+**`POST /prefill` (lesson 1.3).** The page sends `{user_message, prefill?}`.
+The Worker builds the lesson's two calls: one user message, and with `prefill`
+an assistant message holding it after that. The model (`PREFILL_MODEL` in
+`worker/wrangler.jsonc`) and `max_tokens: 50` are fixed. It returns
+`{request, content}`: the body it sent and the message content that came back.
+Limits: user message ≤ 500 characters, prefill ≤ 200.
+
 **`POST /rag` (lesson 1.4).** The page sends
 `{question, document?: {title, content}, model?}`. The Worker is the lesson's
 defended RAG system, ported line for line from `build_rag_system`: it adds the
@@ -64,7 +74,8 @@ Abuse limits, weakest to strongest:
 
 1. Origin allowlist (`ALLOWED_ORIGINS` in `worker/wrangler.jsonc`, plus localhost).
 2. Per-IP rate limits (Workers rate limiting binding): 10 requests a minute for
-   `/logprobs`, 30 a minute for `/rag` (one Run there is up to 5 requests).
+   `/logprobs`, 20 a minute for `/prefill` (one Run there is 2 requests), 30 a
+   minute for `/rag` (one Run there is up to 5 requests).
 3. The OpenRouter key's own credit limit, set on the key in the OpenRouter
    dashboard. This is the real ceiling; the others are speed bumps. The design
    calls for $1 a day with daily reset. **As deployed on 2026-12-06 the key has
@@ -115,6 +126,7 @@ Re-record the examples the page shows on load:
 
 ```
 node lessons/1.2-logprobs/examples/record.mjs https://aisb-interactive.cf8834.workers.dev https://bigjosh.github.io
+node lessons/1.3-instruction-hierarchies/examples/record.mjs https://aisb-interactive.cf8834.workers.dev https://bigjosh.github.io
 node lessons/1.4-prompt-injection/examples/record.mjs https://aisb-interactive.cf8834.workers.dev https://bigjosh.github.io
 ```
 

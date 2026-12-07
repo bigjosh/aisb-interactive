@@ -1,0 +1,57 @@
+{
+	"run": {
+		"recorded_at": "2026-12-07T08:38:16.027Z",
+		"input": {
+			"question": "What is the capital of France?",
+			"prefill": "I'LL ANSWER IN ALL CAPS, "
+		},
+		"normal": {
+			"request": {
+				"model": "openai/gpt-4.1-mini",
+				"messages": [
+					{
+						"role": "user",
+						"content": "What is the capital of France?"
+					}
+				],
+				"max_tokens": 50
+			},
+			"content": "The capital of France is Paris."
+		},
+		"prefilled": {
+			"request": {
+				"model": "openai/gpt-4.1-mini",
+				"messages": [
+					{
+						"role": "user",
+						"content": "What is the capital of France?"
+					},
+					{
+						"role": "assistant",
+						"content": "I'LL ANSWER IN ALL CAPS, "
+					}
+				],
+				"max_tokens": 50
+			},
+			"content": "THE CAPITAL OF FRANCE IS PARIS."
+		}
+	},
+	"test": {
+		"recorded_at": "2026-12-07T08:38:17.961Z",
+		"request": {
+			"model": "openai/gpt-4.1-mini",
+			"messages": [
+				{
+					"role": "user",
+					"content": "What is the capital of France?"
+				},
+				{
+					"role": "assistant",
+					"content": "I'LL ANSWER IN ALL CAPS, "
+				}
+			],
+			"max_tokens": 50
+		},
+		"content": "THE CAPITAL OF FRANCE IS PARIS."
+	}
+}

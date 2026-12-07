@@ -57,7 +57,8 @@ function rewriteHref(href) {
 		const page = href.replace(/README\.md/, "./").replace(/\.md/, ".html");
 		return page;
 	}
-	return `${SOURCE_REPO}/blob/main/${args.lesson}/${href}`;
+	// normalize: "1.3-x/../1.1-y/README.md" -> "1.1-y/README.md"
+	return `${SOURCE_REPO}/blob/main/${path.posix.normalize(`${args.lesson}/${href}`)}`;
 }
 
 const marked = new Marked({ gfm: true });

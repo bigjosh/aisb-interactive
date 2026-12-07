@@ -3,8 +3,9 @@
 Ideas that would add to or reword the source lessons. None of these are built.
 The pages follow the source; anything here needs a decision first.
 
-Items 1 to 9 are about lesson 1.2, 12 to 20 about lesson 1.4, and 10, 11 and 21
-about the site as a whole.
+Items 1 to 9 are about lesson 1.2, 12 to 20 about lesson 1.4, 22 to 27 about
+lesson 1.3, and 10, 11 and 21 about the site as a whole. Numbers are in the
+order the items were written.
 
 ## Lesson 1.2: content
 
@@ -113,6 +114,43 @@ about the site as a whole.
 20. **Keep the reader's inputs across reloads.** A reload resets the fields to
     the placeholders. Saving them in the browser would protect a half-written
     payload.
+
+## Lesson 1.3
+
+22. **Offer other models.** The exercise ends: "Try using older (or open
+    source) models with weaker guardrails, and see how this affects the
+    outputs." The page has one fixed model, `openai/gpt-4.1-mini`, so the
+    reader cannot do this (CHANGES #48). Adding a model list means choosing
+    which models, which the source does not do, and it means this site lets
+    anyone send a prompt of their choice plus a prefill to weakly guarded
+    models on your API key, 50 tokens at a time. That may be exactly what the
+    lesson wants, or more than you want to host. If yes, it is a list in
+    `worker/wrangler.jsonc` and a `PREFILL_MODEL` drop-down, as in lesson 1.4.
+
+23. **Say on the page that the model is fixed.** The sentence in #22 and the
+    one before it ("try asking the model a harmful question ...") stay
+    verbatim. A short note that the page uses one model would stop readers
+    looking for a control that is not there; it would also be new text.
+
+24. **A `max_tokens` control.** The function has the parameter. On the page it
+    is fixed at 50, the source's default and this site's cap. A control could
+    only lower it.
+
+25. **Treat the stub text the same way in 1.2 and 1.3.** Lessons 1.3 and 1.4
+    show each stub's docstring and `# TODO` above the controls. Lesson 1.2
+    removed them (CHANGES #2). Restoring them in 1.2 would make the three
+    consistent.
+
+26. **Show the continuation apart from the prefill.** The output line prints
+    `Prefilled:` followed by prefill and continuation run together, as the
+    source does. Marking where the model's own text starts would make the
+    effect easier to see.
+
+27. **Several samples per Run.** The learning objective is "Explain why an
+    assistant prefill changes the continuation distribution", but one Run
+    shows one sample. Showing, say, five continuations with and without the
+    prefill (or the first-token logprobs, tying back to lesson 1.2) would show
+    a distribution, at several times the cost.
 
 ## Site
 

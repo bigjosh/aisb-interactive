@@ -2,16 +2,18 @@
 
 Every departure from the source lessons, and the reason for it.
 
-Source: [`1.2-logprobs/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.2-logprobs)
+Source: [`1.2-logprobs/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.2-logprobs),
+[`1.3-instruction-hierarchies/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.3-instruction-hierarchies)
 and [`1.4-prompt-injection/`](https://github.com/AI-Security-Bootcamp/aisb/tree/main/1.4-prompt-injection)
 in [AI-Security-Bootcamp/aisb](https://github.com/AI-Security-Bootcamp/aisb),
 read at commit `458f1657ed2a0d898e9a9bce83bf4a1fa5b36725` (1.2 on 2026-12-06,
-1.4 on 2026-12-07), licensed CC BY-NC-SA 4.0.
+1.3 and 1.4 on 2026-12-07), licensed CC BY-NC-SA 4.0.
 
 Anything not listed here is the source's wording, order and defaults, unchanged.
 
-Numbers are in the order the entries were written, so the 1.4 entries (21 to
-45) come after the site-page entry (20) but are listed before it.
+Lessons are listed in curriculum order. Numbers are in the order the entries
+were written: 1 to 19 are lesson 1.2, 20 the site pages, 21 to 45 lesson 1.4,
+and 46 to 64 lesson 1.3.
 
 ## Lesson 1.2: Log probabilities
 
@@ -67,6 +69,65 @@ Numbers are in the order the entries were written, so the 1.4 entries (21 to
 | # | What | Why |
 | --- | --- | --- |
 | 19 | Markdown is now hand-written HTML, laid out the way GitHub renders the source (including heading anchors, so the table of contents works). Source line breaks inside paragraphs are re-flowed. | No build step. |
+
+## Lesson 1.3: Instruction hierarchies and assistant prefills
+
+### Files
+
+| Source | This site |
+| --- | --- |
+| `1.3-instruction-hierarchies/README.md` | `lessons/1.3-instruction-hierarchies/index.html` |
+| `1.3-instruction-hierarchies/section3_instructions.md` | `lessons/1.3-instruction-hierarchies/section3_instructions.html` |
+| `1.3-instruction-hierarchies/section3_solution.py` (the two API calls) | `worker/src/prefill.js` builds the requests; `lessons/1.3-instruction-hierarchies/lesson.js` joins the prefill to the reply and prints |
+| `1.3-instruction-hierarchies/section3_test.py` | the test panel, in `lessons/1.3-instruction-hierarchies/lesson.js` |
+
+### Removed
+
+| # | What | Why |
+| --- | --- | --- |
+| 46 | The Python setup block (imports, `load_dotenv()`, the `openrouter_client`). | There is no Python. The Worker holds the key and makes the call. |
+| 47 | The task of writing `complete_with_prefill` yourself: the `def` line and `pass`. The stub's docstring and `# TODO` comment are kept; see #51. | The "write this function" TODO becomes controls that make the same call. |
+| 48 | Choosing the model. In the source `model` is a parameter with default `PREFILL_MODEL = "openai/gpt-4.1-mini"`, and the last paragraph of the exercise says "Try using older (or open source) models with weaker guardrails". That sentence is kept, but the page cannot do what it suggests. | The Worker is not a proxy: the model is fixed in its config and shown read-only. The lesson names no other model, so a list of models to offer would be new content, and a public page that sends any prompt to weakly guarded models on a shared key is a decision for the repo owner (PROPOSALS #22). |
+| 49 | Choosing `max_tokens`. In the source it is a parameter of `complete_with_prefill` with default 50; the lesson's own calls never change it. | It is fixed at 50, the source's default and this site's cap, so a control could only lower it. |
+| 50 | Two code comments: "# Compare with and without prefill" and (in the test file) "# NOTE: This test makes a live API call; it requires the OPENROUTER_API_KEY env var and is non-deterministic." | They are comments on Python that was removed. |
+
+### Replaced
+
+| # | Source | This site | Why |
+| --- | --- | --- | --- |
+| 51 | The function stub. | A panel that shows the stub's docstring and `# TODO` comment verbatim (as text, without the `def` line), then the controls. | The docstring says what a prefill does and what the function returns; the TODO describes the messages list that the Request boxes (#57) then show. In lesson 1.2 the equivalent text was removed (#2); the two lessons differ here (PROPOSALS #25). |
+| 52 | `PREFILL_MODEL = "openai/gpt-4.1-mini"`, `question = "What is the capital of France?"` and the prefill `"I'LL ANSWER IN ALL CAPS, "` passed to `complete_with_prefill`. | Fields labelled `PREFILL_MODEL` (read-only), `question` and `prefill`, with the same values, and a **Run** button that makes the source's two calls: one without the prefill, one with. | Controls replace the code. The prefill is sent exactly as typed, including the space at its end. |
+| 53 | `print(f"Normal:    {normal}")` and `print(f"Prefilled: {prefilled}")`. | The same two lines in an output box. `Prefilled` is the prefill followed by the model's continuation, joined on the page as the function does. | No terminal. |
+| 54 | `test_complete_with_prefill(complete_with_prefill)`, run automatically after the prints; it calls `solution("What is the capital of France?", "I'LL ANSWER IN ALL CAPS, ")` and asserts on the result. | A test panel with a **Run test** button that makes that same call and shows each assertion as PASS/FAIL, then the source's own output lines ("  All tests passed!", "section3_test.test_complete_with_prefill passed."). On failure it shows "... failed." and the source's assertion message. | The checks move in-page. A separate button so that Run costs two API calls, not three. |
+| 55 | The two assertions have no names in the source. | Two one-line labels, worded from the assertion messages: "response starts with the prefill" and "continuation is mostly uppercase". | A pass/fail list needs a label per check. |
+| 56 | The first assertion checks that the learner's function returned the prefill at the start. | It still runs, but always passes: the page does the joining. | There is no learner-written function to get it wrong. Kept so the list matches the source's test. |
+
+### Added
+
+| # | What | Why |
+| --- | --- | --- |
+| 57 | **Request** boxes: the JSON bodies of the two calls, labelled `normal` and `prefilled` after the source's variables. They are the bodies the Worker really sent. The second shows the assistant message holding the prefill after the user message. | Building that messages list was the exercise, and the code that showed it is gone. The raw responses are not shown: the source uses only the message content. |
+| 58 | Limits the source does not have: question at most 500 characters, prefill at most 200 and not empty, 50 output tokens, the one model (#48), about 20 requests a minute per IP, and the spending cap on the shared API key. | The API key is shared by everyone who opens the page. |
+| 59 | Recorded real responses for the default inputs and for the test's call, shown on load and when a live call fails. Each result is labelled "Recorded response (captured DATE)" or "Live response". | Same as 1.2 (#14): the page shows a result on load and nothing is called until a button is pressed. |
+| 60 | Interface text that is not in the source: the button labels "Run" and "Run test", the box title "Request", the result labels in #59, and the messages shown when a live call fails. | Needed to operate the page. |
+| 61 | The header and footer described in #16. | Same reason. |
+
+### Links
+
+| # | Source | This site | Why |
+| --- | --- | --- | --- |
+| 62 | README: `[Open the participant instructions](section3_instructions.md)` | Links to `section3_instructions.html`. | Same target, new file type. |
+| 63 | README: `[1.1](../1.1-llm-internals/README.md)` | Links to that file in the original repo. | Lesson 1.1 is not on this site; relative repo links point at the original repo. |
+
+### Formatting
+
+| # | What | Why |
+| --- | --- | --- |
+| 64 | Converted from the source Markdown with `tools/md-to-html.mjs` as in #44, and "Difficulty" / "Importance" are on two lines as in #45. | Same reasons. |
+
+Not changed, but worth knowing: the "Summary" and "Key Takeaways" of this
+lesson recap lessons 1.1 and 1.2 (serialization, control tokens, logprobs)
+rather than prefills. That is how the source reads.
 
 ## Lesson 1.4: Prompt injection and RAG poisoning
 

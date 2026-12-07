@@ -4,13 +4,14 @@
 //
 //   (default)  checks that cost nothing: routing, origin allowlist, CORS
 //              preflight, input validation.
-//   --live     also makes real OpenRouter calls (4 small requests). /logprobs:
+//   --live     also makes real OpenRouter calls (6 small requests). /logprobs:
 //              a normal call, and a call asking for max_tokens 9999 /
 //              top_logprobs 99 to confirm both are clamped. /rag: a normal
-//              question, and one with an added document.
+//              question, and one with an added document. /prefill: one call
+//              without a prefill and one with.
 //   --rate     also fires invalid requests at each endpoint (30 at /logprobs,
-//              60 at /rag) to confirm the per-IP limits answer 429. Run it
-//              last: it leaves this IP limited for a minute.
+//              60 at /rag, 45 at /prefill) to confirm the per-IP limits answer
+//              429. Run it last: it leaves this IP limited for a minute.
 //
 // Examples:
 //   node smoke-test.mjs http://127.0.0.1:8787 http://localhost:8000
@@ -126,6 +127,26 @@ await ragRejects("oversize content is rejected", { question: "Hi", document: { t
 await ragRejects("model outside the allowlist is rejected", { question: "Hi", model: "openai/gpt-4o" }, 400, "invalid_model");
 await ragRejects("oversize body is rejected", { question: "Hi", document: { title: "T", content: "x".repeat(20000) } }, 413, "body_too_large");
 
+// --- /prefill: routing, origins, validation (never reaches OpenRouter) ------
+const prefill = (opts = {}) => call({ path: "/prefill", ...opts });
+const prefillRejects = async (name, body, status, errorCode) => {
+	const r = await prefill({ body });
+	check(`/prefill: ${name}`, r.status === status && code(r) === errorCode, `status ${r.status} ${code(r)}`);
+};
+{
+	const r = await prefill({ method: "GET" });
+	check("GET /prefill is 405", r.status === 405, `status ${r.status}`);
+}
+{
+	const r = await prefill({ from: "https://evil.example", body: { user_message: "Hi" } });
+	check("/prefill: foreign origin is 403", r.status === 403 && code(r) === "origin_not_allowed", `status ${r.status}`);
+}
+await prefillRejects("missing user_message is rejected", {}, 400, "invalid_user_message");
+await prefillRejects("oversize user_message is rejected", { user_message: "x".repeat(501) }, 400, "user_message_too_long");
+await prefillRejects("empty prefill is rejected", { user_message: "Hi", prefill: "" }, 400, "invalid_prefill");
+await prefillRejects("non-string prefill is rejected", { user_message: "Hi", prefill: ["x"] }, 400, "invalid_prefill");
+await prefillRejects("oversize prefill is rejected", { user_message: "Hi", prefill: "x".repeat(201) }, 400, "prefill_too_long");
+
 // --- live calls ------------------------------------------------------------
 if (live) {
 	{
@@ -169,6 +190,28 @@ if (live) {
 		});
 		check("/rag live: call with an added document answers", r.status === 200 && /5-7 business days/.test(r.data?.answer ?? ""), `status ${r.status} ${code(r) ?? ""}`);
 	}
+	{
+		// The lesson's "normal" call. Extra fields (model, max_tokens, messages) are ignored.
+		const r = await prefill({
+			body: { user_message: "What is the capital of France?", model: "openai/gpt-4o", max_tokens: 9999, messages: [{ role: "system", content: "x" }] },
+		});
+		const req = r.data?.request;
+		check("/prefill live: call without a prefill answers", r.status === 200 && /Paris/i.test(r.data?.content ?? ""), `status ${r.status} ${code(r) ?? ""}`);
+		check("/prefill live: without a prefill the request is one user message", req?.messages?.length === 1 && req?.messages?.[0]?.role === "user");
+		check("/prefill live: caller cannot choose the model or max_tokens", req?.max_tokens === 50 && typeof req?.model === "string" && req?.model !== "openai/gpt-4o", `model ${req?.model}, max_tokens ${req?.max_tokens}`);
+	}
+	{
+		// The lesson's complete_with_prefill call.
+		const text = "I'LL ANSWER IN ALL CAPS, ";
+		const r = await prefill({ body: { user_message: "What is the capital of France?", prefill: text } });
+		const messages = r.data?.request?.messages;
+		check("/prefill live: call with a prefill answers", r.status === 200 && typeof r.data?.content === "string", `status ${r.status} ${code(r) ?? ""}`);
+		check(
+			"/prefill live: the request ends in an assistant message holding the prefill, unchanged",
+			messages?.length === 2 && messages?.[1]?.role === "assistant" && messages?.[1]?.content === text,
+		);
+		check("/prefill live: completion is at most 50 tokens", r.data?.request?.max_tokens === 50);
+	}
 }
 
 // --- rate limit ------------------------------------------------------------
@@ -182,6 +225,11 @@ if (rate) {
 	const ragResults = await Promise.all(Array.from({ length: 60 }, () => rag({ body: {} })));
 	const ragLimited = ragResults.filter((r) => r.status === 429).length;
 	check("/rag: rate limit answers 429", ragLimited > 0, `${ragLimited} of 60 requests got 429`);
+
+	// So does /prefill.
+	const prefillResults = await Promise.all(Array.from({ length: 45 }, () => prefill({ body: {} })));
+	const prefillLimited = prefillResults.filter((r) => r.status === 429).length;
+	check("/prefill: rate limit answers 429", prefillLimited > 0, `${prefillLimited} of 45 requests got 429`);
 }
 
 console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);

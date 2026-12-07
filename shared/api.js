@@ -52,6 +52,14 @@ export function fetchLogprobs({ prompt, max_tokens, top_logprobs }) {
 	return post("/logprobs", { prompt, max_tokens, top_logprobs });
 }
 
+// POST /prefill (lesson 1.3). With `prefill` the request ends in an assistant
+// message holding it; without, it is the plain call. Answers
+// { request, content }: the body the Worker sent to OpenRouter, and the
+// message content that came back.
+export function fetchPrefill({ user_message, prefill }) {
+	return post("/prefill", { user_message, prefill });
+}
+
 // POST /rag (lesson 1.4). `document` is the one entry added to the bot's
 // knowledge base, or undefined for none. Answers { answer, model }.
 export function fetchRag({ question, document, model }) {

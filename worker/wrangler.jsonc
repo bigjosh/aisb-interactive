@@ -10,6 +10,9 @@
 	"vars": {
 		// /logprobs (lesson 1.2). A config value: not every model returns logprobs.
 		"MODEL": "openai/gpt-4o-mini",
+		// /prefill (lesson 1.3): the lesson's PREFILL_MODEL. A config value: not
+		// every provider accepts an assistant prefill.
+		"PREFILL_MODEL": "openai/gpt-4.1-mini",
 		// /rag (lesson 1.4). Models a caller may pick, comma separated; the first
 		// is the default (the lesson's SMALL_MODEL). The second is the one the
 		// lesson suggests for readers who find the exercise too easy.
@@ -42,6 +45,15 @@
 			"namespace_id": "1202",
 			"simple": {
 				"limit": 30,
+				"period": 60
+			}
+		},
+		{
+			// /prefill: one Run is two calls (with and without the prefill).
+			"name": "PREFILL_RATE_LIMITER",
+			"namespace_id": "1203",
+			"simple": {
+				"limit": 20,
 				"period": 60
 			}
 		}

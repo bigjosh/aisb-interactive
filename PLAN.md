@@ -157,3 +157,27 @@ passes both tests. `openai/gpt-4o-mini` resists all three, as the lesson's note
 predicts.
 
 Still open: the OpenRouter key is the same one as above ($100 limit, no reset).
+
+## Lesson 1.3 (added 2026-12-07)
+
+Third lesson, same rules: `1.3-instruction-hierarchies/` (`README.md`,
+`section3_instructions.md`, `section3_solution.py`, `section3_test.py`), read
+at the same commit. It has one exercise, assistant prefill.
+
+- A third narrow endpoint, `POST /prefill`, makes the lesson's two calls: the
+  question alone, and the question followed by an assistant message holding
+  the prefill. The page sends only the question and the prefill; the model
+  (`openai/gpt-4.1-mini`, the source's `PREFILL_MODEL`) and `max_tokens` 50
+  are fixed in the Worker. Rate limit 20 a minute.
+- The request bodies are shown, as in 1.2, because building that messages list
+  was the exercise.
+- The source's defaults are kept: the question "What is the capital of
+  France?" and the prefill "I'LL ANSWER IN ALL CAPS, ".
+
+Verified with real calls: `openai/gpt-4.1-mini` through OpenRouter accepts the
+trailing assistant message and continues in capitals (all 10 calls made with the default prefill), so the
+source's test passes.
+
+Not possible on the page: the exercise's closing suggestion to try "older (or
+open source) models with weaker guardrails". The model is fixed; offering more
+is PROPOSALS #22.

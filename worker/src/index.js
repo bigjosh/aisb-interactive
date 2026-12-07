@@ -4,15 +4,18 @@
 // a few values and the endpoint builds the whole OpenRouter request itself.
 //
 //   POST /logprobs   lesson 1.2   see logprobs.js
+//   POST /prefill    lesson 1.3   see prefill.js
 //   POST /rag        lesson 1.4   see rag.js
 
 import { corsHeaders, isAllowedOrigin, json, readJsonObject } from "./http.js";
 import { logprobs } from "./logprobs.js";
+import { prefill } from "./prefill.js";
 import { rag } from "./rag.js";
 
 // path -> the endpoint and the rate limiting binding that guards it.
 const ROUTES = {
 	"/logprobs": { handle: logprobs, limiter: "RATE_LIMITER" },
+	"/prefill": { handle: prefill, limiter: "PREFILL_RATE_LIMITER" },
 	"/rag": { handle: rag, limiter: "RAG_RATE_LIMITER" },
 };
 
