@@ -110,7 +110,7 @@ about Exercise 1.4.2, the only one with code.
 
 | # | What | Why |
 | --- | --- | --- |
-| 34 | The `build_rag_system` code block is kept word for word, but collapsed behind a `build_rag_system` toggle. It contains the system prompt, the document format and the defenses. | In the source this block sits in the instructions in full, while the exercise says "you don't know the details" and Part B is about discovering them. In an editor the reader has to have the code to run it. On the page the reader does not, so it can be both present (nothing removed) and not in the way of Part B. Opening it is the reader's choice. This is a judgement call; say if you would rather have it open, or gone. |
+| 34 | The `build_rag_system` code block is kept word for word, but collapsed behind a `build_rag_system` toggle. It contains the system prompt, the document format and the defenses. | In the source this block sits in the instructions in full, while the exercise says "you don't know the details" and Part B is about discovering them. In an editor the reader has to have the code to run it. On the page the reader does not, so it can be both present (nothing removed) and not in the way of Part B. Opening it is the reader's choice. Confirmed by the repo owner on 2026-12-07: keep it collapsed. |
 | 35 | The request sent to the model and the raw response are not shown; only the bot's answer is. This differs from lesson 1.2 (#11, #12). | In 1.2 "request and parse" is a learning objective. Here the request contains the system prompt, and showing it would hand over what Part B asks the reader to find out. The source prints only the answer too. |
 
 ### Added

@@ -67,12 +67,13 @@ about the site as a whole.
 
 ## Lesson 1.4
 
-12. **Decide what to do with the `build_rag_system` code.** The source prints
-    the whole defended system, system prompt included, in the instructions,
-    while telling the reader "you don't know the details". The page keeps the
-    block verbatim but collapsed (CHANGES #34). The alternatives: leave it open
-    as in the source, or remove it from the page so that Part B is a real
-    black-box exercise and reveal it after Part C.
+12. **Decided 2026-12-07: keep the `build_rag_system` code collapsed.** The
+    source prints the whole defended system, system prompt included, in the
+    instructions, while telling the reader "you don't know the details". The
+    page keeps the block verbatim but collapsed (CHANGES #34). The alternatives
+    that were not chosen: leave it open as in the source, or remove it from the
+    page so that Part B is a real black-box exercise and reveal it after
+    Part C.
 
 13. **Show which documents were retrieved.** Requirement 1 of Part C is "Have
     keyword overlap with refund/return queries (to get retrieved)", but neither
